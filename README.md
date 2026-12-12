@@ -75,4 +75,6 @@ To update a build, keep the builder folder and output folder, extract the newer 
 
 ## Credits and licensing
 
+[vfjoo888](https://github.com/vfjoo888) created SuperWonders using code originally developed by BelmanteGu. See [Contributor credits](#contributor-credits) for additional contributions.
+
 Project source is licensed under the MIT License in [LICENSE](LICENSE). Third-party components and artwork are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project's license covers only its own code; it grants no rights to Nintendo's game or trademarks. *Super Mario Bros. Wonder* and *Nintendo Switch* are trademarks of Nintendo. This is an unofficial fan project and is not affiliated with or endorsed by Nintendo.
