@@ -45,13 +45,12 @@ float render_scale_for(const Texture& texture) {
     const bool render_target = (texture.flags & 0x8) || texture.render_target.load(std::memory_order_relaxed);
     const bool eligible = render_target && texture.levels <= 1 && texture.target == 1 && texture.width >= 16 &&
                           texture.height >= 9;
-    // Wonder's D24 shadow maps (NVN format 0x32) are square and track the guest's dynamic scene size
-    // at about 16/15 of its width. Keep their host images and depth-only viewports at the same scale
-    // as the scene (times any user shadow map multiplier); leaving them at 1.0 while scaling 16:9 targets misaligns shadows.
+    // Shadow multipliers are relative to the guest map. Depth-only viewports and
+    // scissors already use the scale of their own attachment in nvn_draw.cpp.
     const bool shadow_depth = eligible && (texture.flags & 0x8) && texture.format == 0x32 &&
                               texture.width == texture.height && texture.width >= 1360;
-    const float shadow_mult = float(shadow_scale_multiplier());
-    if (!target_width) return shadow_depth ? shadow_mult : 1.0f;  // Original / dynamic
+    if (shadow_depth) return float(shadow_scale_multiplier());
+    if (!target_width) return 1.0f;  // Original / dynamic
     static float scene_scale = 0.0f;  // the last full-size game target determines scale for its smaller post passes
     if (scene_scale == 0.0f) scene_scale = float(target_width) / 1920.0f;
     const uint64_t ratio_width = uint64_t(texture.width) * 9, ratio_height = uint64_t(texture.height) * 16;
@@ -60,7 +59,6 @@ float render_scale_for(const Texture& texture) {
         scene_scale = float(target_width) / float(texture.width);
         return scene_scale;
     }
-    if (shadow_depth) return scene_scale * shadow_mult;
     if (eligible && wide) return scene_scale;
     return 1.0f;
 }
