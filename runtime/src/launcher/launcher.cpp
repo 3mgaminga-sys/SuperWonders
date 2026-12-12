@@ -330,8 +330,22 @@ private:
         };
         std::wstring cmd;
         for (const std::string& a : args) {
-            std::wstring w = wide(a);
-            cmd += (cmd.empty() ? L"\"" : L" \"") + w + L"\"";  // (no argument here ends in a backslash or has quotes)
+            if (!cmd.empty()) cmd += L' ';
+            cmd += L'"';
+            // Windows CRT: double backslashes before a quote, including the
+            // closing delimiter. Otherwise a drive root swallows the next flag.
+            size_t slashes = 0;
+            for (wchar_t c : wide(a)) {
+                if (c == L'\\') {
+                    ++slashes;
+                    continue;
+                }
+                cmd.append(c == L'"' ? 2 * slashes + 1 : slashes, L'\\');
+                cmd += c;
+                slashes = 0;
+            }
+            cmd.append(2 * slashes, L'\\');
+            cmd += L'"';
         }
         SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
         HANDLE rd = nullptr, wr = nullptr;
