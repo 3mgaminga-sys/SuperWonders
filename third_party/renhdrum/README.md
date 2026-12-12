@@ -1,13 +1,9 @@
 # RenHDrum
 
-[RenHDrum](https://github.com/trzz1214/RenHDrum) by Three-Dola turns the game's HD rumble values into the audio a DualSense's
-voice coils play over its cable. SuperWonders loads `renhdrum.dll` from beside
-the program at run time (`runtime/src/dualsense_haptics.cpp`) and uses its DualSense functions only; its ABI is 0.5.x.
+[RenHDrum](https://github.com/trzz1214/RenHDrum) by Three-Dola converts HD rumble into DualSense haptics. SuperWonders loads `renhdrum.dll` next to the executable on Windows and supports USB and Bluetooth.
 
-- `renhdrum.dll`: the project's own **v0.5.0** release asset, unmodified.
-  SHA-256 `c6859c17ad0f9f689ffa00028ab0066454d199c25a98e3fb68f136d1d0049669`
-  (<https://github.com/trzz1214/RenHDrum/releases/tag/v0.5.0>, `SHA256SUMS.txt`).
-- `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`: the project's, unmodified. Licensed MIT OR Apache-2.0.
+The bundled DLL reports **0.8.0**. Its SHA-256 is `cbacf4eae2527bda6835b155c5d03da519723dfef4aa0b61d61ac796645c7338`.
 
-To update it, replace `renhdrum.dll` with the DLL of a newer 0.5.x release (the program refuses another minor version and plays
-the plain rumble instead) and change the SHA-256 above. The build copies it next to `wonder.exe`.
+The runtime requires the 0.x ABI starting at 0.7.0. Bluetooth also requires the Bluetooth report encoder. Check `runtime/src/dualsense_haptics.cpp` when updating the library and refresh the checksum above.
+
+The upstream license files are `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`. The library is licensed under MIT OR Apache-2.0.
