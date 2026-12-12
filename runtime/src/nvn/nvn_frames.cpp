@@ -63,6 +63,7 @@ struct Slot {
     bool pool_used = false;               // parts were begun since the pool's last reset
     VkCommandBuffer cbs[kMaxParts] = {};  // the parts, queued in order
     VkFence fences[kMaxParts] = {};
+    uint64_t latency_present_id = 0;  // Reflex must see the same frame ID on early parts and the final submit.
     uint32_t part = 0;                    // the part being recorded
     uint32_t queued = 0;                  // bit k: part k was queued (its fence will signal)
     uint32_t waited = 0;                  // parts below this were waited for (the ring may reuse their data)
@@ -306,7 +307,9 @@ int env_int(const char* name) {
 VkCommandBuffer next_part(Slot& s) {
     pass_end_only(s.cbs[s.part], 0);
     gpu_busy_part_end(uint32_t(&s - g_slots), s.part, s.cbs[s.part]);
-    if (s.ok && submit_part(s.cbs[s.part], s.fences[s.part], VK_NULL_HANDLE, VK_NULL_HANDLE)) s.queued |= 1u << s.part;
+    if (s.ok && submit_part(s.cbs[s.part], s.fences[s.part], VK_NULL_HANDLE, VK_NULL_HANDLE, true,
+                            s.latency_present_id))
+        s.queued |= 1u << s.part;
     s.part++;
     s.ok = begin_part(s.cbs[s.part]);
     if (s.ok) gpu_busy_part_begin(uint32_t(&s - g_slots), s.part, s.cbs[s.part]);
@@ -519,7 +522,7 @@ void frame_init(VkCommandPool pool, uint32_t family, VkBuffer ring, uint8_t* rin
         log("nvn/vk: asynchronous submits (NX_ASYNC_GPU): %u frames in flight, %u slots", frames, g_slot_count);
 }
 
-VkCommandBuffer frame_begin(bool replay) {
+VkCommandBuffer frame_begin(bool replay, uint64_t latency_present_id) {
     // NX_ASYNC_GPU: this replay may read the results of the last submit that had write-backs. Pipelined: they are
     // in guest memory since that submit returned.
     if (!pipelined() && replay && g_barrier > g_completed) retire_through(g_barrier);
@@ -530,6 +533,7 @@ VkCommandBuffer frame_begin(bool replay) {
     s.pool_used = true;
     g_next = (g_next + 1) % g_slot_count;
     g_begin = g_head;
+    s.latency_present_id = latency_present_id;
     s.replay = replay, s.part = s.queued = s.waited = 0, s.split_part = -1, s.ok = true;
     s.begin_ns = plat::monotonic_ns();
     g_plan_dispatches = g_seen_dispatches = 0;

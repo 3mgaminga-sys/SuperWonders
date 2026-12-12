@@ -741,8 +741,8 @@ void make_upload_buffer(uint64_t size) {
     g_upload_size = size;
 }
 
-bool begin(bool replay = false) {
-    if (async_gpu()) return (g_cb = frame_begin(replay)) != VK_NULL_HANDLE;
+bool begin(bool replay = false, uint64_t latency_present_id = 0) {
+    if (async_gpu()) return (g_cb = frame_begin(replay, latency_present_id)) != VK_NULL_HANDLE;
     p_vkResetCommandBuffer(g_cb, 0);
     VkCommandBufferBeginInfo bi{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
     bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -849,11 +849,12 @@ void gpu_submit(const std::vector<std::shared_ptr<CmdList>>& lists, std::shared_
     } else if (pipelined()) {  // what the retired submits were the last to use (they free nothing themselves)
         free_retired_images(frame_completed());
     }
-    if (!begin(true)) return;
     const bool ll_on = ll_active();
-    if (ll_on && g_nv_reflex && g_swapchain && p_vkSetLatencyMarkerNV) {
+    const uint64_t submit_ll_id = (ll_on && g_nv_reflex && g_swapchain) ? g_ll_frame_id : 0;
+    if (!begin(true, submit_ll_id)) return;
+    if (submit_ll_id && p_vkSetLatencyMarkerNV) {
         VkSetLatencyMarkerInfoNV m{VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV};
-        m.presentID = g_ll_frame_id;
+        m.presentID = submit_ll_id;
         m.marker = VK_LATENCY_MARKER_RENDERSUBMIT_START_NV;
         p_vkSetLatencyMarkerNV(g_device, g_swapchain, &m);
     }
@@ -898,7 +899,6 @@ void gpu_submit(const std::vector<std::shared_ptr<CmdList>>& lists, std::shared_
     ft::add(ft::kReplayNs, replay_ns);
     ft::add(ft::kUploadBytes, upload_bytes);
     gpu_profile_mark(g_cb, "end");
-    const uint64_t submit_ll_id = (ll_on && g_nv_reflex && g_swapchain) ? g_ll_frame_id : 0;
     if (async)  // the profile, zero-draw queries and snapshots read this submit's results right below: waited for
         frame_submit(VK_NULL_HANDLE, VK_NULL_HANDLE, draw_take_write_backs(),
                      gpu_profile_on() || zero_draws_on() || debug_snapshots_pending(), submit_ll_id);

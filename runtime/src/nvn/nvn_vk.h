@@ -228,7 +228,7 @@ inline bool image_optimal_layout(const GpuImage& img) {
     return optimal_layouts_on() && !img.stay_general && img.levels == 1 && img.layers == 1;
 }
 void frame_init(VkCommandPool pool, uint32_t family, VkBuffer ring, uint8_t* ring_ptr, uint64_t ring_size);
-VkCommandBuffer frame_begin(bool replay);  // NX_ASYNC_GPU, replay: submits with write-backs retired first
+VkCommandBuffer frame_begin(bool replay, uint64_t latency_present_id);  // NX_ASYNC_GPU, replay: submits with write-backs retired first
 VkSemaphore frame_acquire_semaphore();
 VkSemaphore frame_rendered_semaphore(uint32_t image);
 void frame_submit(VkSemaphore wait, VkSemaphore signal, std::vector<WriteBack> write_backs, bool wait_done,
