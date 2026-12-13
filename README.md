@@ -1,5 +1,10 @@
 # SuperWonders — Super Mario Bros. Wonder PC Recompilation
 
+> [!WARNING]
+> **Beware of fake fixes in GitHub comments.** Never paste an unverified command into PowerShell or a terminal, especially if it downloads and immediately runs a script. A comment claiming to fix setup or clear a cache could install malware.
+>
+> Follow the instructions in this README and download builds from [official SuperWonders releases](https://github.com/vfjoo888/SuperWonders/releases). If you see a suspicious comment, report it to GitHub and alert the maintainers without reposting the command.
+
 > [!NOTE]
 > **Nintendo Switch 2 Edition Port:** A port for the Nintendo Switch 2 version of *Super Mario Bros. Wonder* is currently being developed over at **[wondershot](https://github.com/Kendoismebutmaybenot/wondershot)** — go check it out!
 > Please note that **this is not my repository/project**; for any issues, bug reports, or questions regarding it, please open an issue directly on [their repository](https://github.com/Kendoismebutmaybenot/wondershot/issues).
