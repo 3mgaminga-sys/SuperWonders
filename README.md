@@ -1,5 +1,10 @@
 # SuperWonders — Super Mario Bros. Wonder PC Recompilation
 
+> [!WARNING]
+> **Beware of fake fixes in GitHub comments.** Never paste an unverified command into PowerShell or a terminal, especially if it downloads and immediately runs a script. A comment claiming to fix setup or clear a cache could install malware.
+>
+> Follow the instructions in this README and download builds from [official SuperWonders releases](https://github.com/vfjoo888/SuperWonders/releases). If you see a suspicious comment, report it to GitHub and alert the maintainers without reposting the command.
+
 > [!NOTE]
 > **Nintendo Switch 2 Edition Port:** A port for the Nintendo Switch 2 version of *Super Mario Bros. Wonder* is currently being developed over at **[wondershot](https://github.com/Kendoismebutmaybenot/wondershot)** — go check it out!
 > Please note that **this is not my repository/project**; for any issues, bug reports, or questions regarding it, please open an issue directly on [their repository](https://github.com/Kendoismebutmaybenot/wondershot/issues).
@@ -74,5 +79,7 @@ To update a build, keep the builder folder and output folder, extract the newer 
 - `docs/` — technical notes, findings, and project history.
 
 ## Credits and licensing
+
+[vfjoo888](https://github.com/vfjoo888) created SuperWonders using code originally developed by BelmanteGu. See [Contributor credits](#contributor-credits) for additional contributions.
 
 Project source is licensed under the MIT License in [LICENSE](LICENSE). Third-party components and artwork are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project's license covers only its own code; it grants no rights to Nintendo's game or trademarks. *Super Mario Bros. Wonder* and *Nintendo Switch* are trademarks of Nintendo. This is an unofficial fan project and is not affiliated with or endorsed by Nintendo.

@@ -33,6 +33,15 @@ std::vector<uint8_t> read_file(const std::string& path) {
     std::vector<uint8_t> v;
     FILE* f = plat::fopen_utf8(path, "rb");
     if (!f) return v;
+    // The guest rasterizer expects a single TrueType face. A collection
+    // can crash it during grid fitting even when renamed to shared_N.ttf.
+    unsigned char header[12];
+    if (std::fread(header, 1, sizeof(header), f) != sizeof(header) ||
+        (std::memcmp(header, "\x00\x01\x00\x00", 4) && std::memcmp(header, "true", 4))) {
+        std::fclose(f);
+        log("pl: skipping unsupported shared font %s (expected standalone TrueType)", path.c_str());
+        return {};
+    }
     plat::fseek64(f, 0, SEEK_END);
     int64_t n = plat::ftell64(f);
     plat::fseek64(f, 0, SEEK_SET);
@@ -63,11 +72,18 @@ const Font& font(uint32_t type) {
     candidates.push_back("C:/Windows/Fonts/arialuni.ttf");
     candidates.push_back("C:/Windows/Fonts/arial.ttf");
 #elif defined(__linux__)
-    // Common distribution fonts with wide coverage (Noto, Liberation: Arial's metrics, DejaVu).
+    // Common distribution fonts with wide coverage (Debian/Ubuntu, Arch/SteamOS, Fedora/RHEL).
     candidates.push_back("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf");
+    candidates.push_back("/usr/share/fonts/noto/NotoSans-Regular.ttf");
+    candidates.push_back("/usr/share/fonts/google-noto/NotoSans-Regular.ttf");
     candidates.push_back("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf");
+    candidates.push_back("/usr/share/fonts/liberation/LiberationSans-Regular.ttf");
+    candidates.push_back("/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf");
     candidates.push_back("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");
+    candidates.push_back("/usr/share/fonts/TTF/DejaVuSans.ttf");
+    candidates.push_back("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf");
 #endif
+    if (type != 5) candidates.push_back(root + "shared_5.ttf");
     std::vector<uint8_t> ttf;
     for (const auto& path : candidates) {
         ttf = read_file(path);
