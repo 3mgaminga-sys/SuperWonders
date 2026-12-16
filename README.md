@@ -36,7 +36,7 @@ The recompilation targets the game's base version **1.0.0** and the **1.2.1** up
 
 I have not established a formally tested minimum yet. The current Windows build expects:
 
-- **CPU:** a 64-bit x86 processor with AVX2 support.
+- **CPU:** Windows and Linux builds select x86-64-v3 (AVX2) or x86-64-v2 (including SSE4.2 and POPCNT) at startup. Keep both runtime modules beside the executable. If you move an installation between CPU tiers, run game setup again on the destination PC.
 - **GPU:** a graphics card and driver supporting Vulkan 1.3. The minimum amount of video memory has not been verified.
 - **System RAM:** 16 GB as a practical baseline. 32 GB is recommended when building the project, especially with a higher worker count; lowering the worker count can reduce build memory use.
 
