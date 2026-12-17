@@ -523,6 +523,13 @@ static void overlay_apply(const overlay::Settings& s, bool persist) {
 }
 
 static const char* overlay_key_name(int vk) {
+    switch (vk) {
+        case VK_LBUTTON: return "Mouse L";
+        case VK_RBUTTON: return "Mouse R";
+        case VK_MBUTTON: return "Mouse M";
+        case VK_XBUTTON1: return "Mouse 4";
+        case VK_XBUTTON2: return "Mouse 5";
+    }
     thread_local char name[64];
     UINT scan = MapVirtualKeyW(UINT(vk), MAPVK_VK_TO_VSC);
     LONG l = LONG(scan) << 16;
@@ -1402,6 +1409,14 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         (mouse_gyro_active || g_cursor_idle_hidden.load(std::memory_order_relaxed))) {
         SetCursor(nullptr);
         return TRUE;
+    }
+    // Capture before the settings UI consumes left/right clicks.
+    if (overlay::capturing_mouse_binding()) {
+        const int vk = mouse_binding_vk(msg, w);
+        if (vk) {
+            overlay::key_event(vk, overlay::KeyNone, true);
+            return msg == WM_XBUTTONDOWN ? TRUE : 0;
+        }
     }
     if (overlay::enabled() && overlay::wants_mouse()) {
         ClipCursor(nullptr);
