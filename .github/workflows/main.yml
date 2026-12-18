@@ -12,24 +12,28 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Download glslangValidator
-        shell: pwsh
-        run: |
-          $release = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $release.assets | Where-Object { $_.name -like "*windows-x64-Release.zip" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "glslang.zip"
-          Expand-Archive -Path "glslang.zip" -DestinationPath "C:\glslang" -Force
-
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Prepare Vulkan SDK & glslangValidator
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v1.4.357 https://github.com C:\VulkanSDK\1.4.357.0
+          Rename-Item -Path "C:\VulkanSDK\1.4.357.0\include" -NewName "Include"
+          git clone --depth 1 --branch 15.1.0 https://github.com C:\glslang_src
+          cmake -S C:\glslang_src -B C:\glslang_build -DCMAKE_BUILD_TYPE=Release -DENABLE_GLSLANG_BINARIES=ON -DENABLE_OPT=OFF -DBUILD_TESTING=OFF
+          cmake --build C:\glslang_build --target glslang-standalone --config Release -j 4
+          New-Item -ItemType Directory -Path "C:\VulkanSDK\1.4.357.0\Bin" -Force
+          Copy-Item "C:\glslang_build\StandAlone\Release\glslangValidator.exe" "C:\VulkanSDK\1.4.357.0\Bin\"
+          echo "VULKAN_SDK=C:\VulkanSDK\1.4.357.0" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder -DNX_GLSLANG="C:/glslang/bin/glslangValidator.exe"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
 
-      - name: Collect Executables
+      - name: Collect Build Output
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path "dist" -Force
