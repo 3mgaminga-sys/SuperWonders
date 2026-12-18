@@ -12,15 +12,18 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup MSVC
+      - name: Setup MSVC & Clang
         uses: ilammy/msvc-dev-cmd@v1
+        with:
+          toolset: ClangCL
 
       - name: Prepare Vulkan SDK & glslangValidator
         shell: pwsh
         run: |
-          git clone --depth 1 --branch v1.4.357 https://github.com/KhronosGroup/Vulkan-Headers.git C:\VulkanSDK\1.4.357.0
+          $base = "https://github.com/KhronosGroup"
+          git clone --depth 1 --branch v1.4.357 "$base/Vulkan-Headers.git" C:\VulkanSDK\1.4.357.0
           Rename-Item -Path "C:\VulkanSDK\1.4.357.0\include" -NewName "Include"
-          git clone --depth 1 --branch 15.1.0 https://github.com/KhronosGroup/glslang.git C:\glslang_src
+          git clone --depth 1 --branch 15.1.0 "$base/glslang.git" C:\glslang_src
           cmake -S C:\glslang_src -B C:\glslang_build -DCMAKE_BUILD_TYPE=Release -DENABLE_GLSLANG_BINARIES=ON -DENABLE_OPT=OFF -DBUILD_TESTING=OFF
           cmake --build C:\glslang_build --target glslang-standalone --config Release -j 4
           New-Item -ItemType Directory -Path "C:\VulkanSDK\1.4.357.0\Bin" -Force
@@ -28,7 +31,7 @@ jobs:
           echo "VULKAN_SDK=C:\VulkanSDK\1.4.357.0" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
+        run: cmake -B build -T ClangCL -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
