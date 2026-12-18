@@ -12,11 +12,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Vulkan SDK
+        uses: humbletim/setup-vulkan-sdk@v1.4.0
+        with:
+          vulkan-version: 1.4.304.0
+          vulkan-components: Vulkan-Headers, Shader-Toolchain
+
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
@@ -25,4 +31,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SuperWonders-Windows-x86-64-v2
-          path: build/
+          path: build/Release/
