@@ -13,12 +13,7 @@ jobs:
           submodules: recursive
 
       - name: Install Vulkan SDK
-        shell: pwsh
-        run: |
-          Invoke-WebRequest -Uri "https://lunarg.com" -OutFile "VulkanSDK.exe"
-          Start-Process -FilePath ".\VulkanSDK.exe" -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait
-          echo "VULKAN_SDK=C:\VulkanSDK\1.4.304.0" | Out-File -FilePath $env:GITHUB_ENV -Append
-          echo "C:\VulkanSDK\1.4.304.0\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+        run: choco install vulkan-sdk -y --no-progress
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
