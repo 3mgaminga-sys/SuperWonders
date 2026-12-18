@@ -13,10 +13,12 @@ jobs:
           submodules: recursive
 
       - name: Install Vulkan SDK
-        uses: humbletim/setup-vulkan-sdk@v1.2.0
-        with:
-          vulkan-version: 1.4.304.0
-          vulkan-components: Vulkan-Headers, Shader-Toolchain
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://lunarg.com" -OutFile "VulkanSDK.exe"
+          Start-Process -FilePath ".\VulkanSDK.exe" -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait
+          echo "VULKAN_SDK=C:\VulkanSDK\1.4.304.0" | Out-File -FilePath $env:GITHUB_ENV -Append
+          echo "C:\VulkanSDK\1.4.304.0\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
