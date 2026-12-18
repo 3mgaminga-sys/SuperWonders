@@ -12,14 +12,22 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Vulkan SDK
-        run: choco install vulkan-sdk -y --no-progress
+      - name: Install Vulkan SDK & glslang
+        shell: pwsh
+        run: |
+          choco install vulkan-sdk glslang -y --no-progress
+          $glsl = Get-ChildItem -Path "C:\" -Filter "glslangValidator.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($glsl) {
+            echo "GLSL_PATH=$($glsl.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+            echo "$($glsl.DirectoryName)" | Out-File -FilePath $env:GITHUB_PATH -Append
+          }
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
+        shell: pwsh
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder -DNX_GLSLANG="$env:GLSL_PATH"
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
@@ -29,3 +37,4 @@ jobs:
         with:
           name: SuperWonders-Windows-x86-64-v2
           path: build/Release/
+          
