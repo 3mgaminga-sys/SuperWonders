@@ -28,12 +28,24 @@ jobs:
           Copy-Item "C:\glslang_build\StandAlone\Release\glslangValidator.exe" "C:\VulkanSDK\1.4.357.0\Bin\"
           echo "VULKAN_SDK=C:\VulkanSDK\1.4.357.0" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Find Clang Builtins & Configure CMake
+      - name: Fix __cpu_model for ClangCL on Windows
         shell: pwsh
         run: |
-          $rt = Get-ChildItem -Path "C:\Program Files\Microsoft Visual Studio" -Filter "clang_rt.builtins-x86_64.lib" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          $rtPath = $rt.FullName -replace '\\', '/'
-          cmake -B build -T ClangCL -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder -DCMAKE_SHARED_LINKER_FLAGS="`"$rtPath`"" -DCMAKE_EXE_LINKER_FLAGS="`"$rtPath`""
+          $stub = @"
+          extern "C" {
+            struct {
+              unsigned int __cpu_vendor;
+              unsigned int __cpu_type;
+              unsigned int __cpu_subtype;
+              unsigned int __cpu_features[1];
+            } __cpu_model = { 0, 0, 0, { 0 } };
+          }
+          "@
+          Set-Content -Path "runtime/src/cpu_model_stub.cpp" -Value $stub
+          Add-Content -Path "CMakeLists.txt" -Value "`ntarget_sources(wonder_runtime_v2 PRIVATE runtime/src/cpu_model_stub.cpp)`ntarget_sources(wonder_runtime_v3 PRIVATE runtime/src/cpu_model_stub.cpp)"
+
+      - name: Configure CMake
+        run: cmake -B build -T ClangCL -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
@@ -49,4 +61,3 @@ jobs:
         with:
           name: SuperWonders-Windows-x86-64-v2
           path: dist/
-
