@@ -12,10 +12,8 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup MSVC & Clang
+      - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
-        with:
-          toolset: ClangCL
 
       - name: Prepare Vulkan SDK & glslangValidator
         shell: pwsh
