@@ -15,9 +15,10 @@ jobs:
       - name: Download glslangValidator
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "glslang.zip"
+          $release = Invoke-RestMethod -Uri "https://github.com"
+          $asset = $release.assets | Where-Object { $_.name -like "*windows-x64-Release.zip" } | Select-Object -First 1
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "glslang.zip"
           Expand-Archive -Path "glslang.zip" -DestinationPath "C:\glslang" -Force
-          echo "C:\glslang\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
@@ -28,8 +29,14 @@ jobs:
       - name: Build Project
         run: cmake --build build --config Release -j 4
 
+      - name: Collect Executables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path "dist" -Force
+          Get-ChildItem -Path "build" -Recurse -Include "*.exe","*.dll" | Copy-Item -Destination "dist"
+
       - name: Upload Build Files
         uses: actions/upload-artifact@v4
         with:
           name: SuperWonders-Windows-x86-64-v2
-          path: build/Release/
+          path: dist/
