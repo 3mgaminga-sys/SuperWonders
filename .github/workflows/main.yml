@@ -1,0 +1,28 @@
+name: Build SuperWonders Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Project
+        run: cmake --build build --config Release -j 4
+
+      - name: Upload Build Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperWonders-Windows-x86-64-v2
+          path: build/
