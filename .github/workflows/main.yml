@@ -18,7 +18,7 @@ jobs:
       - name: Prepare Vulkan SDK & glslangValidator
         shell: pwsh
         run: |
-          $base = "https://github.com/KhronosGroup"
+          $base = "https://github.com"
           git clone --depth 1 --branch v1.4.357 "$base/Vulkan-Headers.git" C:\VulkanSDK\1.4.357.0
           Rename-Item -Path "C:\VulkanSDK\1.4.357.0\include" -NewName "Include"
           git clone --depth 1 --branch 15.1.0 "$base/glslang.git" C:\glslang_src
@@ -45,19 +45,19 @@ jobs:
           Add-Content -Path "CMakeLists.txt" -Value "`ntarget_sources(wonder_runtime_v2 PRIVATE runtime/src/cpu_model_stub.cpp)`ntarget_sources(wonder_runtime_v3 PRIVATE runtime/src/cpu_model_stub.cpp)"
 
       - name: Configure CMake
-        run: cmake -B build -T ClangCL -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder
+        run: cmake -B build -T ClangCL -DCMAKE_BUILD_TYPE=Release -DNX_GAME=wonder -DCMAKE_INSTALL_PREFIX=dist
 
       - name: Build Project
         run: cmake --build build --config Release -j 4
 
-      - name: Collect Build Output
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Path "dist" -Force
-          Get-ChildItem -Path "build" -Recurse -Include "*.exe","*.dll" | Copy-Item -Destination "dist"
+      - name: Install Package
+        run: cmake --install build --config Release
 
       - name: Upload Build Files
         uses: actions/upload-artifact@v4
         with:
+          name: SuperWonders-Windows-x86-64
+          path: dist/
+
           name: SuperWonders-Windows-x86-64-v2
           path: dist/
