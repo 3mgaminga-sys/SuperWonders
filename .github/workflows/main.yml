@@ -18,7 +18,7 @@ jobs:
       - name: Prepare Vulkan SDK & glslangValidator
         shell: pwsh
         run: |
-          $base = "https://github.com"
+          $base = "https://github.com/KhronosGroup"
           git clone --depth 1 --branch v1.4.357 "$base/Vulkan-Headers.git" C:\VulkanSDK\1.4.357.0
           Rename-Item -Path "C:\VulkanSDK\1.4.357.0\include" -NewName "Include"
           git clone --depth 1 --branch 15.1.0 "$base/glslang.git" C:\glslang_src
@@ -58,3 +58,4 @@ jobs:
         with:
           name: SuperWonders-Windows-x86-64
           path: dist/
+
