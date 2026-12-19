@@ -58,6 +58,3 @@ jobs:
         with:
           name: SuperWonders-Windows-x86-64
           path: dist/
-
-          name: SuperWonders-Windows-x86-64-v2
-          path: dist/
